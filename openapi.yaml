@@ -1,0 +1,89 @@
+openapi: 3.0.0
+info:
+  title: ElasticMQ-RS API
+  description: A Rust implementation of an SQS-compatible message queue.
+  version: 0.1.0
+servers:
+  - url: http://localhost:9324
+    description: Local server
+paths:
+  /:
+    post:
+      summary: SQS Action Handler (Root)
+      description: Handles SQS actions sent to the root URL.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SQSRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/xml:
+              schema:
+                type: string
+                example: <CreateQueueResponse>...</CreateQueueResponse>
+        '400':
+          description: Bad Request
+        '404':
+          description: Queue Not Found
+  /queue/{queueName}:
+    post:
+      summary: SQS Action Handler (Queue URL)
+      description: Handles SQS actions sent to a specific queue URL.
+      parameters:
+        - in: path
+          name: queueName
+          schema:
+            type: string
+          required: true
+          description: The name of the queue
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SQSRequest'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/xml:
+              schema:
+                type: string
+        '400':
+          description: Bad Request
+        '404':
+          description: Queue Not Found
+
+components:
+  schemas:
+    SQSRequest:
+      type: object
+      properties:
+        Action:
+          type: string
+          enum: [CreateQueue, SendMessage, ReceiveMessage, DeleteMessage]
+          description: The action to perform.
+        QueueName:
+          type: string
+          description: Required for CreateQueue.
+        QueueUrl:
+          type: string
+          description: Required for SendMessage, ReceiveMessage, DeleteMessage.
+        MessageBody:
+          type: string
+          description: Required for SendMessage.
+        MaxNumberOfMessages:
+          type: integer
+          description: Optional for ReceiveMessage.
+        VisibilityTimeout:
+          type: integer
+          description: Optional for ReceiveMessage.
+        ReceiptHandle:
+          type: string
+          description: Required for DeleteMessage.
+      required:
+        - Action
